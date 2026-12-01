@@ -1549,7 +1549,7 @@ document.querySelectorAll('.stepper').forEach(st=>{
 });
 [['ownerSeg','owner',v=>v],['invSeg','invVoice',v=>v],['micSeg','rMic',Number],['sensSeg','rSens',v=>v],['unlockSeg','rUnlock',Number],['themeSeg','theme',v=>v],['speedSeg','speed',v=>v],['arrowSeg','arrows',Number],['speakSeg','speak',Number],['strictSeg','strict',v=>v]].forEach(([id,k,cast])=>{
   $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; SET()[k]=cast(b.dataset.v); save(); ajCambio(k, SET()[k]);
-    $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); if(k==='theme') applyTheme(); if(k==='owner') applyOwner(); if(k==='rUnlock' && S.cat==='leer') renderTiles(); if(k==='invVoice') testInv(); if(k==='rMic'){ if(SET().rMic) micStart(); else { micStop(); MIC.ok=null; } renderMicNote(); } });
+    $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); if(k==='theme') applyTheme(); if(k==='owner'){ applyOwner(); if(S.cat==='leer') renderTiles(); } if(k==='rUnlock' && S.cat==='leer') renderTiles(); if(k==='invVoice') testInv(); if(k==='rMic'){ if(SET().rMic) micStart(); else { micStop(); MIC.ok=null; } renderMicNote(); } });
 });
 $('voiceSel').addEventListener('change',e=>{ SET().voice=e.target.value; save(); if(NATIVE_TTS){ try{ NATIVE_TTS.useVoice(SET().voice); }catch(err){} setTimeout(fillVoices,300); } else pickVoice(); say(VOICE_TEST, true); });
 const VOICE_TEST='Hola. Vamos a contar: uno, dos, tres, cuatro, cinco.';
@@ -2675,7 +2675,10 @@ const LETRA_VE = { 'c':'ca', 'ce':'ce', 'qu':'qu', '-r-':'r', 'g':'ga', 'ge':'ge
 const LETRA_NOTA = { 'r':'inicial', '-r-':'suave' };
 const LETRAS_LEER = Object.keys(LECTURA);
 // Ajuste «Sílabas: abiertas hasta» (hoja, «Ajustes Alilee»): las letras de después salen con candado. Sin ajuste: hasta la d.
+// 1.24: en la tablet de la maestra («Esta tablet es de: La maestra») todo está abierto (letras y niveles)
+const esMaestra = () => !window.CASA && SET().owner==='maestra';
 function letraAbierta(c){
+  if(esMaestra()) return true;
   const h = SET().rHasta || 'd'; if(h==='todas') return true;
   const i = LETRAS_LEER.indexOf(h); return i<0 || LETRAS_LEER.indexOf(c) <= i;
 }
@@ -2766,7 +2769,7 @@ const lvCount = (kid,letter,lv) => itemsOf(lv).filter((_,i)=>rBest(kid,letter,lv
 function lvStars(kid,letter,lv){ if(!lvDone(kid,letter,lv)) return 0; const it=itemsOf(lv); return Math.round(it.reduce((a,_,i)=>a+rBest(kid,letter,lv.n,i),0)/it.length); }
 function lvUnlocked(kid,letter,lv){
   if(!letraAbierta(letter)) return false;
-  if(lv.n===1 || SET().rUnlock) return true;
+  if(lv.n===1 || SET().rUnlock || esMaestra()) return true;
   const prev=LECTURA[letter].find(l=>l.n===lv.n-1); return !prev || lvDone(kid,letter,prev);
 }
 

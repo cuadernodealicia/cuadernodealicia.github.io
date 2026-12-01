@@ -360,10 +360,65 @@ const antesDe = function (u) { const a = UNITS.filter(function (x) { return x.g 
 const T_AJ = (CASA && CASA.teach) || {};
 // «Ajustes AliTeach»: «Unidades de «My book»» (enOrden) y «Unidades de «Every day»» (diarioEnOrden; si no llega, como My book)
 const seccionEnOrden = function (u) { return u.g === 0 && T_AJ.diarioEnOrden !== undefined ? T_AJ.diarioEnOrden !== false : T_AJ.enOrden !== false; };
-const isOpen = function (u) { if (!OPEN) return true; if (!claseAbre(u)) return false; if (!seccionEnOrden(u)) return true; const p = antesDe(u); return !p || st(p, 4) > 0; };
+const isOpen = function (u) { if (!OPEN || maestra()) return true; if (!claseAbre(u)) return false; if (!seccionEnOrden(u)) return true; const p = antesDe(u); return !p || st(p, 4) > 0; };
 const st = function (u, l) { return (DB.prog[u.id] || {})[l] || 0; };
 const unitStars = function (u) { return st(u, 1) + st(u, 2) + st(u, 3) + st(u, 4); };
-const lvlOpen = function (u, l) { return PRUEBAS || T_AJ.nivelesEnOrden === false || l === 1 || st(u, l - 1) > 0; };
+const lvlOpen = function (u, l) { return PRUEBAS || maestra() || T_AJ.nivelesEnOrden === false || l === 1 || st(u, l - 1) > 0; };
+/* 1.14: opciones de la maestra, como en Alilee y Alimate: mantener pulsado 3 s el dibujo de arriba → PIN → opciones.
+   «Esta tablet es de: La maestra» = en esta tablet todo está abierto (unidades y niveles). Solo en las tablets. */
+const MKEY = 'aliteach-maestra';
+const MAJ = (function () { try { return JSON.parse(localStorage.getItem(MKEY) || '{}') || {}; } catch (e) { return {}; } })();
+const guardaMAJ = function () { try { localStorage.setItem(MKEY, JSON.stringify(MAJ)); } catch (e) {} };
+const maestra = function () { return TABLET && !window.ALI_WEB_T && MAJ.owner === 'maestra'; };
+const hashPin = function (p) { let h = 2166136261; const t = 'aliteach:' + p; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
+function capa(html) {
+  let o = document.getElementById('mOv'); if (!o) { o = document.createElement('div'); o.id = 'mOv'; document.body.appendChild(o); }
+  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,42,58,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML = '<div style="background:#fff;border-radius:22px;padding:22px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25);font-family:Andika,sans-serif;color:#1f2a3a">' + html + '</div>';
+  return o;
+}
+function cerrarCapa() { const o = document.getElementById('mOv'); if (o) o.remove(); }
+const BTN = 'font:inherit;font-weight:700;font-size:18px;border:2px solid #d3dcea;background:#fff;border-radius:14px;padding:10px 14px;cursor:pointer;color:#1f2a3a';
+function pedirPin(alAcertar) {
+  let paso = MAJ.pinH ? 'check' : 'new', buf = '', primero = '', fallos = 0, aviso = '';
+  const pinta = function () {
+    const tit = paso === 'check' ? 'PIN de la maestra' : 'Nuevo PIN de la maestra';
+    const sub = aviso || (paso === 'check' ? 'Escribe tu PIN para abrir las opciones.' : paso === 'new' ? 'Elige 4 cifras que solo sepas tú.' : 'Repítelo para confirmar.');
+    let dots = ''; for (let i = 0; i < 4; i++) dots += '<i style="display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 6px;border:2px solid #1f2a3a;background:' + (i < buf.length ? '#1f2a3a' : 'transparent') + '"></i>';
+    let pad = ''; ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', '<'].forEach(function (k) { pad += '<button data-k="' + k + '" style="' + BTN + ';font-size:24px;padding:12px 0">' + (k === 'x' ? '✕' : k === '<' ? '⌫' : k) + '</button>'; });
+    const o = capa('<h2 class="b2" style="margin:0 0 6px;font-size:24px">' + tit + '</h2><p style="margin:0 0 14px;color:#5a677b">' + esc(sub) + '</p><div style="text-align:center;margin-bottom:16px">' + dots + '</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' + pad + '</div>');
+    o.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () {
+      const k = b.dataset.k; aviso = '';
+      if (k === 'x') { cerrarCapa(); return; }
+      if (k === '<') { buf = buf.slice(0, -1); pinta(); return; }
+      if (buf.length < 4) buf += k;
+      if (buf.length < 4) { pinta(); return; }
+      if (paso === 'new') { primero = buf; buf = ''; paso = 'confirm'; pinta(); return; }
+      if (paso === 'confirm') { if (buf === primero) { MAJ.pinH = hashPin(buf); guardaMAJ(); alAcertar(); } else { buf = ''; primero = ''; paso = 'new'; aviso = 'No coinciden. Elige otra vez 4 cifras.'; pinta(); } return; }
+      if (hashPin(buf) === MAJ.pinH) { alAcertar(); return; }
+      fallos++; buf = ''; if (fallos >= 3) { cerrarCapa(); return; } aviso = 'PIN incorrecto.'; pinta();
+    }; });
+  };
+  pinta();
+}
+function opcionesMaestra() {
+  const seg = function (v, t) { const on = (MAJ.owner || 'alumno') === v; return '<button data-o="' + v + '" style="' + BTN + (on ? ';background:#c8261d;color:#fff;border-color:#c8261d' : '') + '">' + t + '</button>'; };
+  const o = capa('<h2 class="b2" style="margin:0 0 14px;font-size:24px">Opciones de la maestra</h2>'
+    + '<p style="margin:0 0 8px;font-weight:700">Esta tablet es de</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + seg('alumno', 'Un alumno') + seg('maestra', 'La maestra') + '</div>'
+    + '<p class="nota" style="margin-bottom:16px">Con «La maestra», en esta tablet están abiertas todas las unidades y todos los niveles.</p>'
+    + '<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button id="mPin" style="' + BTN + '">Cambiar el PIN</button><button id="mCerrar" style="' + BTN + ';background:#c8261d;color:#fff;border-color:#c8261d">Cerrar</button></div>');
+  o.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { MAJ.owner = b.dataset.o; guardaMAJ(); opcionesMaestra(); }; });
+  o.querySelector('#mPin').onclick = function () { delete MAJ.pinH; pedirPin(opcionesMaestra); };
+  o.querySelector('#mCerrar').onclick = function () { cerrarCapa(); home(); };
+}
+function pulsarLargo(el) {
+  if (!el || !TABLET || window.ALI_WEB_T) return;
+  let t = 0; const cancel = function () { clearTimeout(t); t = 0; };
+  const start = function (e) { if (e.cancelable) e.preventDefault(); cancel(); t = setTimeout(function () { t = 0; pedirPin(opcionesMaestra); }, 3000); };
+  el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('mousedown', start);
+  ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function (ev) { el.addEventListener(ev, cancel); });
+  el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+}
 let busy = false;
 const sheetUrl = function () { return String(window.CUADERNO_SHEET_URL || '').trim(); };
 function flush() {
@@ -449,6 +504,7 @@ function quien() {
   });
   h += '<button class="kid guest" data-k=""><span class="av">👤</span><span>Invitado</span></button></div></div>';
   app.innerHTML = h;
+  pulsarLargo(app.querySelector('.top .logo'));
   app.querySelectorAll('.kid').forEach(function (b) {
     b.onclick = function () {
       const k = kidsList().filter(function (x) { return x.id === b.dataset.k; })[0] || null;
@@ -594,7 +650,7 @@ function home() {
   let h = '<div class="top">' + logo + '<span class="b2" style="font-size:28px;flex:1">AliTeach</span>' + (TABLET ? '<button class="sq yo" id="yo" aria-label="Cambiar de niño">' + esc(KID.id === 'invitado' ? '👤' : KID.emoji) + '</button>' : '') + '<span class="chip" role="img" aria-label="' + total + ' estrellas">' + ICON.star(1) + total + '</span></div>'
     + '<h1 class="b2">Hello' + (NAME ? ', ' + esc(NAME) : '') + '!</h1>'
     + (CASA && CASA.maestra ? '<p class="nota">Vista de Alicia: ves lo mismo que ' + esc(NAME || 'el niño') + '. No se apunta nada.</p>' : '')
-    + (PRUEBAS ? '<p class="nota">Modo prueba: todo abierto.</p>' : TABLET && !(CASA.teach && CASA.teach.abiertas && CASA.teach.abiertas.length) ? '<p class="nota">Conectando con la hoja de la clase… (hace falta wifi)</p>' : '')
+    + (maestra() ? '<p class="nota">Tablet de la maestra: todo abierto.</p>' : PRUEBAS ? '<p class="nota">Modo prueba: todo abierto.</p>' : TABLET && !(CASA.teach && CASA.teach.abiertas && CASA.teach.abiertas.length) ? '<p class="nota">Conectando con la hoja de la clase… (hace falta wifi)</p>' : '')
     + '<div class="scroll">';
   [['Every day', 0], ['My book', 1]].forEach(function (g) {
     const us = UNITS.filter(function (u) { return u.g === g[1]; });
@@ -607,6 +663,7 @@ function home() {
   });
   app.innerHTML = h + '</div>';
   if ($('#yo')) $('#yo').onclick = quien;
+  pulsarLargo(app.querySelector('.top .logo'));
   if ($('#casa')) $('#casa').onclick = function () { if (window.aliVolver) window.aliVolver(); else top.location.href = window.aliVolverUrl; };
   app.querySelectorAll('.unit:not(.lock)').forEach(function (b) { b.onclick = function () { unit(UNITS.filter(function (u) { return u.id === b.dataset.u; })[0]); }; });
 }
