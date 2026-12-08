@@ -470,7 +470,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (max-width:880px){ .lsel{flex-wrap:nowrap;overflow-x:auto} .lbtn{flex:none} }
 @media (max-width:520px){ .lbtn svg{height:30px} .lbtn{min-width:40px;border-radius:12px} .tab-read span{font-size:15px} }
 .recs{display:flex;flex-direction:column;gap:6px}
-.recgrp{display:flex;flex-wrap:wrap;gap:6px}
+.recgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.rectit{width:100%;font-weight:700;color:var(--muted);font-size:13px;margin-top:4px}
 .recrow{border:2px solid var(--border);border-radius:12px;padding:3px 4px 3px 10px;gap:4px;flex-wrap:nowrap}
 .recrow.has{border-color:var(--ok);background:var(--ok-soft)}
 .recrow b{font-size:19px;min-width:30px}
@@ -636,7 +637,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           <div class="field"><span>Parejas en cada pantalla</span><div class="stepper" data-k="p3"><button aria-label="Menos">−</button><output>4</output><button aria-label="Más">+</button></div></div></div>
         <p style="margin:0;color:var(--muted);font-size:14px">En los niveles 1 y 2, con 0 y 0 en escritura, solo se lee.</p>
         <div class="field"><span>Cómo dice la voz las sílabas inversas (am, el, es, an…): elige la que suene bien en esta tablet</span><div class="confirm"><div class="seg" id="invSeg"><button data-v="auto">Automática</button><button data-v="plain">am</button><button data-v="h">ham</button><button data-v="long">aam</button></div><button class="btn" id="invTest">Probar</button></div></div>
-        <div class="field"><span>Si alguna sigue sonando mal, grábala con tu voz (● grabar, ▶ escuchar). Tu grabación se guarda en la hoja y la usarán todas las tablets de la clase.</span></div>
+        <div class="field"><span>Si alguna sílaba suena mal (de cualquier letra), grábala con tu voz: ● grabar, ▶ escuchar, ✕ borrar. Las tienes todas abajo, por letras. Tu grabación se guarda en la hoja y la usarán todas las tablets de la clase y la web de casa.</span></div>
         <div class="recs" id="recBox"></div>
         <div class="field"><span>Escuchar al niño con el micrófono</span><div class="seg" id="micSeg"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
         <div class="field"><span>Sensibilidad del micrófono</span><div class="seg" id="sensSeg"><button data-v="baja">Baja (aula ruidosa)</button><button data-v="normal">Normal</button><button data-v="alta">Alta</button></div></div>
@@ -2735,7 +2736,15 @@ function composeKey(text){
       // dots, accents and tildes are written after the whole word
       if(si>0 && maxY<-1.1) marks.push(item); else base.push(item);
     });
-    const s0=g.s[0]; joinX = off + s0[s0.length-3];
+    // la siguiente letra empieza donde acaba el trazo de salida. 1.26: en la x y la k ese trazo no es el primero
+    // (el primero acaba a la izquierda y la letra siguiente se montaba encima): se usa el que acaba más a la derecha
+    const s0=g.s[0]; let fin=s0[s0.length-3];
+    if(fin < g.w*0.6){
+      const t=g.s.reduce((m,t)=>t[t.length-3]>m[m.length-3]?t:m);   // el trazo que acaba más a la derecha
+      fin=Math.max(t[t.length-3], g.w);
+      if(t[t.length-2] > -0.1) fin+=0.32;   // acaba abajo, sin rabito de enlace (la k): un poco de aire
+    }
+    joinX = off + fin;
     x = off + g.w;
   });
   const all=base.concat(marks);
@@ -3478,9 +3487,14 @@ function toWav({data,rate}){
 }
 function renderRecs(){
   const box=$('recBox'); if(!box) return; box.innerHTML='';
+  // 1.27: Alicia puede grabar cualquier sílaba de cualquier letra (antes solo las inversas: am, em…), agrupadas por letra
+  const vistas=new Set();
   Object.keys(LECTURA).forEach(letter=>{
-    const inv=LECTURA[letter][0].items.filter(t=>/^[aeiou]/.test(t)); if(!inv.length) return;
+    const inv=LECTURA[letter][0].items.filter(t=>!vistas.has(t)); if(!inv.length) return;
+    inv.forEach(t=>vistas.add(t));
     const grp=document.createElement('div'); grp.className='recgrp';
+    const tit=document.createElement('div'); tit.className='rectit';
+    tit.textContent=(LETRA_VE[letter]||letter)+(LETRA_NOTA[letter]?' ('+LETRA_NOTA[letter]+')':''); grp.appendChild(tit);
     inv.forEach(syl=>{
       const row=document.createElement('div'); row.className='recrow'+(REC[syl]?' has':'');
       row.innerHTML=`<b>${syl}</b>`;
