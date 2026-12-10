@@ -2,27 +2,172 @@
 <html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="google" content="notranslate">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c8261d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>El cuaderno de Alicia</title>
+<!-- 10/12/2026: puerta de entrada para las familias. Les guía para poner el icono en el móvil y entrar con la
+     cuenta del colegio del niño aunque en su navegador esté abierta su cuenta personal de Google. -->
 <style>
-  :root { --bg:#e8eef7; --card:#ffffff; --ink:#1f2a3a; --red:#c8261d; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141a24; --card:#1f2733; --ink:#e9eef6; } }
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; box-sizing:border-box; }
-  .c { background:var(--card); border-radius:20px; padding:28px 24px; max-width:420px; text-align:center; box-shadow:0 2px 12px rgba(0,0,0,.08); }
-  h1 { font-size:24px; margin:0 0 12px; }
-  p { font-size:17px; line-height:1.45; margin:0 0 20px; }
-  a { display:inline-block; background:var(--red); color:#fff; text-decoration:none; padding:12px 20px; border-radius:12px; font-weight:600; }
+  :root { --bg:#e8eef7; --card:#ffffff; --ink:#1f2a3a; --muted:#5b6678; --red:#c8261d; --soft:#fdecea; --line:#d3dcea; --ok:#1f8a4c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding:16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  main { max-width:520px; margin:0 auto; }
+  header { text-align:center; margin:8px 0 16px; }
+  header img.logo { width:84px; height:84px; border-radius:20px; box-shadow:0 2px 10px rgba(0,0,0,.12); }
+  h1 { font-size:26px; margin:10px 0 6px; }
+  .apps { display:flex; justify-content:center; gap:10px; margin-top:8px; }
+  .apps figure { margin:0; width:84px; font-size:13px; color:var(--muted); }
+  .apps img { width:52px; height:52px; border-radius:14px; display:block; margin:0 auto 4px; }
+  .card { background:var(--card); border-radius:20px; padding:20px 18px; margin:0 0 14px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .card h2 { font-size:20px; margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  .n { flex:none; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; display:grid; place-items:center; font-size:18px; }
+  p, li { font-size:17px; line-height:1.45; }
+  p { margin:0 0 12px; }
+  ol { margin:0 0 6px; padding-left:22px; } li { margin:0 0 8px; }
+  .btn { display:block; width:100%; text-align:center; background:var(--red); color:#fff; text-decoration:none; border:0; cursor:pointer;
+         font:inherit; font-size:19px; font-weight:700; padding:16px 14px; border-radius:16px; margin:6px 0 10px; }
+  .btn.sec { background:#fff; color:var(--red); border:2px solid var(--red); font-size:17px; padding:12px; }
+  .datos { background:var(--soft); border-radius:14px; padding:12px 14px; margin:6px 0 12px; }
+  .datos p { margin:0 0 6px; font-size:16px; } .datos p:last-child { margin:0; }
+  .shot { width:100%; border:1px solid var(--line); border-radius:12px; display:block; margin:8px 0 4px; }
+  .pie { font-size:14px; color:var(--muted); margin:0; }
+  .k { display:inline-block; min-width:26px; padding:0 6px; border:1.5px solid var(--ink); border-radius:6px; font-weight:700; text-align:center; }
+  .hecho { color:var(--ok); font-weight:700; }
+  details summary { font-size:17px; font-weight:700; cursor:pointer; }
+  details p, details li { font-size:16px; color:var(--muted); }
+  [hidden] { display:none !important; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141a24; --card:#1f2733; --ink:#e9eef6; --muted:#a9b4c5; --soft:#3a2326; --line:#3a4556; }
+    .btn.sec { background:transparent; }
+  }
 </style>
 </head>
 <body>
-<div class="c">
-  <h1>El cuaderno de Alicia</h1>
-  <p>Para jugar, entra en el cuaderno con la cuenta del colegio y elige el juego.</p>
-  <a href="https://script.google.com/a/macros/canariaseducacion.es/s/AKfycbzHHJ7qAjEvYgDBrrY8ZT3FHyYbYxL2oijM8A0_b6-ZCfszjExiftjgvTuEBG54YLclyg/exec">Ir al cuaderno de Alicia</a>
-</div>
+<main>
+  <header>
+    <img class="logo" src="icono-192.png" alt="">
+    <h1>El cuaderno de Alicia</h1>
+    <div class="apps">
+      <figure><img src="data:image/webp;base64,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" alt="">Alilee<br>letras</figure>
+      <figure><img src="data:image/webp;base64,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" alt="">Alimate<br>mates</figure>
+      <figure><img src="data:image/webp;base64,UklGRtILAABXRUJQVlA4IMYLAADQLQCdASpwAHAAPm0skkWkIqGXiyYkQAbEtgCDAP0Az7ITPv/xXmT2f/FbwHQHlhdDedD/WepT8xf873CedD+2nqE/mn+W/aL3dP9t6rv8F/hfyA+QD+yf6TrS/QJ8uf9s/hM/tf/Z9Kn//9nt026Bvg74gPX2dNjT6jtSbs//Z/l97N96/wH/u/UI9a/43fcQBfk/86/4P9w9aL23/Leg/2K/yvuAd9z4b/nfnt/5X9p9ev6t9BP0n/5vcQ/nf9s63How/tUoBimvl9RKWsxRVZiV10sJaT0W/XwrVLUPgT73InPucug9dqf1Pg1ufXPlicHEqejKPvodreDZhVcbDG9T6c1VQzqW6ZGlbic2PKhfmuEu8mv6SHCGOLTGiRXSr/lecO6/l/KE9nO7R7OFTfa+ZG92CAdU9Dvz+z1VaSpbsAMmLqla51dNMKdQ9/RxPpWpjjS4KgA9S4w6TlNjdiPuzWxpsXNVPXsF9uwPduF3j2gqoYAA/viLG7AlQq9Rf77ZBVdckcjfU8odkzY7qai4+ngbMPAajxlHL8tTo6qXBJbdWqCkLEBvhMHPWbyUPAI4h6k9TAeF58+9ooQtPZcvMu4+OVxl6nwUCKQG6c9rCnlf7XKBiRSNx74wN//di337x6z2dvQmG9TzPIrQqAmQ/qn/qzurxpoD4lG9OCV+6GVwTLbWbY//5nf+DX8//1ZQf38o3uPzFEf5/8XUrXuN/8cF07gXZ06mMEinHpL7QK04/lVAIv+Gup7LI7pmff4AeVMAVB/9s9IxiGQ4ILZJZvFjB5114Za0YX3ES32xMX+K4b6ch3HYnEvfdwdiq+80j1mI6o6xblJVrYjAyI8SGERxHfhx+7GdrHx82c/58XZCFWpFu5nNR2PtySFGJiEiBX7X28nqMX1AwujIzaF4abyBJtCqYAmwCn8klLhvuirhB5FlcvgB8MUcGEaboJCY7AX3foCnnBIs3aPhLd/Y/SWhWfTT/sW8hUKLNDT+c4SKM9hLglvQrPNn9GXETSVcyNY81yr/crqh5sgeBLbHwlGjze6toNK7Xufh9PV9u0wTzg8ftD6idvt+VIf9ORctCdMtpXDqEubEXxy7eP+dC1QmKLVIJCX60PtLaMiE1PlLJkppTai8dxbDu5/PrB1hRverpDomKykfwqo4VkXollErB6Lu9E47/tqa73LTCGyUWDeK87wknofFhteNj1CV4cB7WHa4JLp8Yool2VkB/Grld3/PkeJ77/sl7khMgSCI6NJ6T6TP1KNMmjAtuIcDbpmTolF3POqs3v7RjlAa13HbV5JprzlhaSaHA5f911RGv7NNSLVQX6P1aPOGbEOlxrr9vG3ufcdK0T9rtDLIecdHB6W+t+c0EOZqNyRiHrSmekKC2mmojFFsGXOapbPwdDre730ijvYJxQpLtAA4HjN7zajpg3zVKCreZOpoimEPTjaYgSUFJNd5IoCikYOSEzYz7zWmFGh27gIGsjQKHGSIY0v1jOQA/auiJ8uR0iqJX6nGMFDB1BlnI1uxBcjKxvp6BTB8OXni2iZje3C/vwf7jYDsmpgn1FNi0F4SXEE/n1LeO9GYxXd3+WO0mP9OQyubAbDDrSO7ut+cujx4knyxfvM7IdKRPOp2GDxo6uNzfm7g8z2T54KbWi1q/8hxizoM4v/dQWoYRDSDlCpuwA7Y+Hv2I/nCrwlH/EGviKMRw4PbOVDofxxrJ2Nwhuq/TKZ3xbCR02qLC2oLzaaGp/3PmCMjnYgmwAPsOcsfjZYXivsrqQstsZcu+yFzTRF5hu+jc051+opyW6+fGAkDmwbXdDCaKesGq6vur+Ner1g4af0DkJ6oTwiUTGED8opo0m6A7FV4LwKxpYsMP/QJFKcEjBaijXAc/lbECRtffGP58lE85vfgXX/Y2oQUGNSJfcFJFgMxEW7BycpNWHA2XtPSX7ygq8r3Dpyv8KDgOGV8uMSNezpf7JrVA+nKe1aFiu2uBTG44YgQKYDE+xCLrc0kEn5Zyu904kiZLiQrFs3lP0im+eO+QdOGfEXTPZlh+p01LwPDDsj4f3nHcjhpwcEpkLAwaXDFOpgJAv7OA2SDK60g4HPqPuBsDkdK5pSoM+jFDCgot4zcsKXKY9YJgB82XfynuboAa7ujKFG+4ublABwlHdPwqaeJtefGIiWE1z9UrUxHT4QEo/Lg/PPq8tf/Nk5wiPGJ5lyCa+AY+Zj4PbeRWXWvB68zusYW5LhFH50DDP0gDb0i/XjN0EQnJctR1l2rdLAK7Mnu4tEUDtfpXJn8SqXydBsUQJ/DR7ycsn3WdprmTGUnv+UdfGW4aCagDVKaz5DvrRy2d3OhDgd5nhqmtk+rK8UFiuuzv7d+Dv6kLKxkF7Jm7ENAkKZCrgs/E5rQBqOCSRqNeZ6CpFdPa/dGrzMm/CkGq3ONfWJPLKLZ2Bthh04wikVDWcvO1T2jVe17jc6p58wA1/wFPdihTM9OEizrFBGDX7jUgkIHyj0isdQpkt6vXKtFrL9W5g0LONfs3EQq6hv77qOfwHnKAPOXaR6L3VkYN53UftnWe9trlVMKjA/l+cKjCamnd8xeBsu+KhludDnEoTXCszfZik1q//D1oCIq7wmp1ED1zgMHFFSkpIGvCIk86ceoSnr7pmIVcEDy/ypc4VJJ/uq5HkDKvd/FKS9eeyAM96pUGOKpQYkgd4QaD+SIrRh+F7uum2kMJJLd4fatE1D4nJ+Tk1E9fGPbGBqtsG+1bf8xvMuZ/vmgfKaz9Qf/8ZT7ks/SW2rPMRcCz7FtQY/4bpNKvl4Czj8/2x1SfVQYhCqomeN0n0fKck4zxr9FsIqy6jOwbsPBGh95fQe75M5uBMiUj2f6cxY07uynihi1qkuD4gMYmriq4TJdgQxRpjM8GaZMA0ORzE3DQW+bFn+I0vEbcjcHhC9QFLR5cxiGRru/tn/r3BbTiExcbckhasFAEgXIo9FOvPtoET5T3fFwph4Pa+qCr8V2oq5OgBkhrR2cvZSDoYYSR1kCVUYx4GYU7kZSMOPrPy9Y6vaNpxjQGyrefnt7zyIzJ+cq8nYjQgz+yAF/aRlrC8XhAcR8H1PXAOvGJFMc/MgYe779wvXLIohINCrN0jhKg7dTi1YuROOzYS+0AN9kkZGccJpXSW8BJuBYV3XV2nF4/maPkoABh3/EamT+ICszPQhhhAKmHXkAtYIFCFbxEj2Itq/KkX9fDPYUFDjb9kxL5NglmBAGAbMalx7KePU/8uWq13GEbAMp4VWGHg/xe9MQX6RcZrtLVZV0qD/YWPPn9InOvHCpt55vMfBQcSbjCIsRtJDZIeR7WwRga2TBrU6JXfkYgHYZ32YIsn7TKxWTsE4fzKQBrtbvCeUcVUB+lcVx985oczrZR0UUbHoOm12TPJR+pzJe3A9U+n17rbd49OKzo+0fxXdLffxCr7c3xbsF/zx9rPaQt4jpm/5FvUm1tm5fTCmv4Ut9S2s33m/0fiLIqE2Dl+PX3t6X/S73niHvXBuhMszWk9eHuUT5pPT3TsBanVrV77yV8Vj3ZfUNC1JaQACQTtJ4ZhjWlrbxhj5NiE1GUvg7HfLJpTBDR0z/5AtzG/G9NGWPtEd8oqzvly4KO3haQY0Pxt9vvS/rsNIE7SrUKtJE9AgJT+PWiysN5RqcnP54OfE7Dbrl0ajfMfd9wYXc2qw+9Rivo8RM42aGGG71bKGSshdH30P3amp8B3f+ieHOVzEgcki9zfKaKFwvgneopTNZc/hw/uonkemFnoPzlhGj9gd8Tca4CWWD+/p/xSCU72LpEbE71xBYLEe0/63qNbKurDrVdttCd5IvNgEaByRIITpjJ3roIR0IC15LOf/ZarotPS+CSSlb9KvQ+BTrfuAQHF3Qw2pbd5fFQ1EiD4bbjH/J5yGdW/GujhBiycZSFG3xOlsDDmcprphhc8jMI3bqLrt+gmDIWT/gmeJHjXh0GwVa9sH4semB6sRRzxneJW893KA4gTPXhve5xa89DQAAAA==" alt="">AliTeach<br>inglés</figure>
+    </div>
+  </header>
+
+  <!-- Al abrir desde el icono, si ya se entró antes: directo -->
+  <section class="card" id="entrando" hidden>
+    <h2>Entrando…</h2>
+    <p>Un momento, abriendo el cuaderno.</p>
+    <a class="btn sec" id="otraVez" href="#">Volver a entrar con el CIAL</a>
+  </section>
+
+  <!-- Paso 1: el icono en el móvil (no sale si ya se abrió desde el icono) -->
+  <section class="card" id="paso1">
+    <h2><span class="n">1</span> Pon el icono en tu móvil</h2>
+    <div id="inst-boton" hidden>
+      <p>Así lo tendrás siempre a mano, como una app.</p>
+      <button class="btn" id="instalar">📲 Poner el icono</button>
+    </div>
+    <div id="inst-android" hidden>
+      <ol>
+        <li>Toca los tres puntos <span class="k">⋮</span> de arriba a la derecha.</li>
+        <li>Toca <b>«Añadir a pantalla de inicio»</b> (o «Instalar aplicación»).</li>
+        <li>Toca <b>«Añadir»</b>.</li>
+      </ol>
+    </div>
+    <div id="inst-ios" hidden>
+      <ol>
+        <li>Toca el botón <b>Compartir</b> <span class="k">⇧</span> (el cuadrado con la flecha hacia arriba, abajo o arriba de la pantalla).</li>
+        <li>Baja y toca <b>«Añadir a pantalla de inicio»</b>.</li>
+        <li>Toca <b>«Añadir»</b>.</li>
+      </ol>
+    </div>
+    <div id="inst-pc" hidden>
+      <p>En el ordenador, guarda esta página en favoritos: pulsa <span class="k">Ctrl</span> + <span class="k">D</span> (en Mac, <span class="k">⌘</span> + <span class="k">D</span>).</p>
+    </div>
+    <p class="pie" id="inst-luego">Después, <b>cierra esto y abre el cuaderno desde el icono nuevo</b> para seguir con el paso 2.</p>
+    <p class="hecho" id="inst-ok" hidden>¡Listo! Ya tienes el icono. Ábrelo desde la pantalla de tu móvil.</p>
+  </section>
+
+  <!-- Paso 2: entrar con la cuenta del niño -->
+  <section class="card" id="paso2">
+    <h2><span class="n" id="n2">2</span> Entra con la cuenta del niño</h2>
+    <p>Toca el botón. Sale la página del <b>Gobierno de Canarias</b>:</p>
+    <div class="datos">
+      <p><b>Usuario:</b> el CIAL del niño (lo que va antes de <b>@canariaseducacion.es</b> en su correo del colegio), o su DNI/NIE.</p>
+      <p><b>Contraseña:</b> la de su cuenta del colegio. Está pegada en la <b>última página de la agenda</b>.</p>
+    </div>
+    <a class="btn" id="entrar" href="#">Entrar con la cuenta del niño</a>
+    <img class="shot" src="login.webp" alt="Página de entrada del Gobierno de Canarias: arriba el usuario, abajo la contraseña y el botón Conectar">
+    <p class="pie">Luego sale el animal y el nombre del niño y los tres juegos. Las próximas veces, al abrir el icono entrará directo.</p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>¿Algo no va?</summary>
+      <ul>
+        <li><p>Si sale <b>«No se puede abrir»</b> o <b>«No tienes permiso»</b>, vuelve aquí y toca otra vez <b>«Entrar con la cuenta del niño»</b>: así el móvil pide la cuenta del colegio.</p></li>
+        <li><p>Si te pregunta qué cuenta usar, elige la del niño (la que acaba en @canariaseducacion.es) o toca <b>«Usar otra cuenta»</b>.</p></li>
+        <li><p>Si pregunta por el micrófono, toca <b>«Permitir»</b>: los juegos escuchan cómo lee.</p></li>
+        <li><p>Si sigue sin ir, abre el enlace en una pestaña de incógnito o escribe a Alicia.</p></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script>
+(function(){
+  var PORTAL = 'https://script.google.com/a/macros/canariaseducacion.es/s/AKfycbzHHJ7qAjEvYgDBrrY8ZT3FHyYbYxL2oijM8A0_b6-ZCfszjExiftjgvTuEBG54YLclyg/exec';
+  // Entrar obligando a usar una cuenta del colegio: Google manda directo a la página del Gobierno de Canarias
+  // aunque el navegador tenga abierta la cuenta personal de los padres. La cuenta del niño queda añadida.
+  var ENTRAR = 'https://www.google.com/a/canariaseducacion.es/ServiceLogin?continue=' + encodeURIComponent(PORTAL);
+  var KEY = 'cuaderno-entrado';
+  function get(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
+  function put(){ try { localStorage.setItem(KEY, String(Date.now())); } catch(e){} }
+  var $ = function(id){ return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+  $('entrar').href = ENTRAR;
+  $('entrar').addEventListener('click', put);
+  $('otraVez').href = ENTRAR;
+  $('otraVez').addEventListener('click', put);
+
+  if (standalone) {
+    $('paso1').hidden = true; $('n2').textContent = '✓';
+    if (get()) {   // ya entró antes desde aquí: directo al cuaderno
+      $('entrando').hidden = false; $('paso2').hidden = true;
+      setTimeout(function(){ location.href = PORTAL; }, 400);
+    }
+  } else {
+    var boton = false;
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); boton = e;
+      $('inst-boton').hidden = false; $('inst-android').hidden = true;
+    });
+    $('instalar').addEventListener('click', function(){
+      if (!boton) return;
+      boton.prompt();
+      boton.userChoice.then(function(r){ if (r && r.outcome === 'accepted') { $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-luego').hidden = true; } });
+    });
+    window.addEventListener('appinstalled', function(){ $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-android').hidden = true; $('inst-luego').hidden = true; });
+    if (ios) $('inst-ios').hidden = false;
+    else if (android) $('inst-android').hidden = false;
+    else { $('inst-pc').hidden = false; $('inst-luego').hidden = true; }
+  }
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
+})();
+</script>
 </body>
 </html>
