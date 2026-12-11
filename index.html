@@ -84,10 +84,10 @@
 
   <!-- 11/12/2026: Alicia quiere el icono destacado: es la instrucción más importante, visible sin plegar -->
   <section class="card" id="icono" style="border:2px solid var(--red)">
-      <h2>📲 Ponlo como una app en el móvil</h2>
-      <p>Así lo tenéis siempre a mano, con su icono, como cualquier otra aplicación.</p>
+      <h2>📲 Ponlo como una app</h2>
+      <p>En el móvil, la tablet o el ordenador: así lo tenéis siempre a mano, con su icono, como cualquier otra aplicación.</p>
       <div id="inst-boton" hidden>
-        <button class="btn" id="instalar" style="margin-top:12px">Poner el icono</button>
+        <button class="btn" id="instalar" style="margin-top:12px">📲 Instalar el cuaderno</button>
       </div>
       <ol id="inst-android" hidden>
         <li>En Chrome, toca los tres puntos <span class="k">⋮</span>.</li>
@@ -97,7 +97,7 @@
         <li>En Safari, toca <b>Compartir</b> <span class="k">⇧</span>.</li>
         <li>Toca <b>«Añadir a pantalla de inicio»</b>.</li>
       </ol>
-      <p id="inst-pc" hidden>En el ordenador, guarda esta página en favoritos (<b>Ctrl + D</b>; en Mac, <b>⌘ + D</b>).</p>
+      <p id="inst-pc" hidden>En el ordenador, con <b>Chrome</b> o <b>Edge</b>: toca el icono <b>«Instalar»</b> <span class="k">⊕</span> a la derecha de la barra de direcciones. En <b>Safari</b> del Mac: menú <b>Archivo → «Añadir al Dock»</b>.</p>
       <p class="hecho" id="inst-ok" hidden>¡Listo! Ya tienes el icono.</p>
   </section>
 
@@ -144,7 +144,7 @@
   if (standalone) { $('icono').hidden = true; }
   else {
     var boton = null;
-    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); boton = e; $('inst-boton').hidden = false; $('inst-android').hidden = true; });
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); boton = e; $('inst-boton').hidden = false; $('inst-android').hidden = true; $('inst-pc').hidden = true; });   // con botón, sobran las instrucciones
     $('instalar').addEventListener('click', function(){ if (!boton) return; boton.prompt(); boton.userChoice.then(function(r){ if (r && r.outcome === 'accepted') { $('inst-ok').hidden = false; $('inst-boton').hidden = true; } }); });
     window.addEventListener('appinstalled', function(){ $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-android').hidden = true; });
     if (ios) $('inst-ios').hidden = false; else if (android) $('inst-android').hidden = false; else $('inst-pc').hidden = false;
