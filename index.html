@@ -14,7 +14,8 @@
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>El cuaderno de Alicia</title>
-<!-- 10/12/2026: puerta de entrada para las familias. Les guía para poner el icono en el móvil y entrar con la
+<!-- 11/12/2026: portada sencilla para cualquier familia: un botón para entrar y la ayuda plegada.
+     (Antes, 10/12/2026: puerta de entrada para las familias. Les guía para poner el icono en el móvil y entrar con la
      cuenta del colegio del niño aunque en su navegador esté abierta su cuenta personal de Google. -->
 <style>
   :root { --bg:#e8eef7; --card:#ffffff; --ink:#1f2a3a; --muted:#5b6678; --red:#c8261d; --soft:#fdecea; --line:#d3dcea; --ok:#1f8a4c; }
@@ -50,6 +51,13 @@
     :root { --bg:#141a24; --card:#1f2733; --ink:#e9eef6; --muted:#a9b4c5; --soft:#3a2326; --line:#3a4556; }
     .btn.sec { background:transparent; }
   }
+  .entrar-card { text-align:center; }
+  .entrar-card .btn { font-size:21px; padding:18px 14px; }
+  .mini { font-size:15px; color:var(--muted); margin:2px 0 0; }
+  details { margin:0; }
+  details + details { margin-top:14px; border-top:1px solid var(--line); padding-top:14px; }
+  details h3 { font-size:16px; margin:14px 0 4px; color:var(--ink); }
+  details ul, details ol { padding-left:20px; margin:4px 0 0; }
 </style>
 </head>
 <body>
@@ -64,171 +72,80 @@
     </div>
   </header>
 
-  <!-- 11/12/2026: después de «Salir / cambiar de cuenta» -->
-  <section class="card" id="salido" hidden>
-    <h2>Has salido de la cuenta</h2>
-    <p>Falta cerrar también la sesión del colegio (Gobierno de Canarias):</p>
-    <a class="btn" id="cerrarCole" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout">1. Cerrar la sesión del colegio</a>
-    <p class="pie">Cuando diga que la sesión está cerrada, <b>cierra esa página</b> (o vuelve atrás) y <b>abre otra vez el cuaderno desde el icono</b>.</p>
-    <p style="margin-top:12px">2. Después toca <b>«Entrar con la cuenta del niño»</b> y escribe el CIAL y la contraseña del niño que va a jugar.</p>
-  </section>
-
-  <!-- Al abrir desde el icono, si ya se entró antes: directo -->
-  <section class="card" id="entrando" hidden>
-    <h2>Entrando…</h2>
-    <p>Un momento, abriendo el cuaderno.</p>
-    <a class="btn sec" id="otraVez" href="#">Volver a entrar con el CIAL</a>
-  </section>
-
-  <!-- Paso 1: el icono en el móvil (no sale si ya se abrió desde el icono) -->
-  <section class="card" id="paso1">
-    <h2><span class="n">1</span> Pon el icono en tu móvil</h2>
-    <div id="inst-boton" hidden>
-      <p>Así lo tendrás siempre a mano, como una app.</p>
-      <button class="btn" id="instalar">📲 Poner el icono</button>
+  <!-- Lo esencial: entrar -->
+  <section class="card entrar-card">
+    <a class="btn" id="entrar" href="#">Entrar con la cuenta del niño/a</a>
+    <div class="datos" style="text-align:left">
+      <p><b>Usuario:</b> el CIAL del niño/a, o su DNI/NIE.</p>
+      <p><b>Contraseña:</b> la de su cuenta del colegio (en la última página de la agenda).</p>
     </div>
-    <div id="inst-android" hidden>
-      <ol>
-        <li>Toca los tres puntos <span class="k">⋮</span> de arriba a la derecha.</li>
-        <li>Toca <b>«Añadir a pantalla de inicio»</b> (o «Instalar aplicación»).</li>
-        <li>Toca <b>«Añadir»</b>.</li>
-      </ol>
-    </div>
-    <div id="inst-ios" hidden>
-      <ol>
-        <li>Toca el botón <b>Compartir</b> <span class="k">⇧</span> (el cuadrado con la flecha hacia arriba, abajo o arriba de la pantalla).</li>
-        <li>Baja y toca <b>«Añadir a pantalla de inicio»</b>.</li>
-        <li>Toca <b>«Añadir»</b>.</li>
-      </ol>
-    </div>
-    <div id="inst-pc" hidden>
-      <p>En el ordenador, guarda esta página en favoritos: pulsa <span class="k">Ctrl</span> + <span class="k">D</span> (en Mac, <span class="k">⌘</span> + <span class="k">D</span>).</p>
-    </div>
-    <p class="pie" id="inst-luego">Después, <b>cierra esto y abre el cuaderno desde el icono nuevo</b> para seguir con el paso 2.</p>
-    <p class="hecho" id="inst-ok" hidden>¡Listo! Ya tienes el icono. Ábrelo desde la pantalla de tu móvil.</p>
-  </section>
-
-  <!-- Paso 2: entrar con la cuenta del niño -->
-  <section class="card" id="paso2">
-    <h2><span class="n" id="n2">2</span> Entra con la cuenta del niño</h2>
-    <p>Toca el botón. Sale la página del <b>Gobierno de Canarias</b>:</p>
-    <div class="datos">
-      <p><b>Usuario:</b> el CIAL del niño (lo que va antes de <b>@canariaseducacion.es</b> en su correo del colegio), o su DNI/NIE.</p>
-      <p><b>Contraseña:</b> la de su cuenta del colegio. Está pegada en la <b>última página de la agenda</b>.</p>
-    </div>
-    <div class="datos" id="cialCaja">
-      <p><b>Escribe aquí el CIAL del niño</b> (una sola vez). Así este móvil elegirá siempre su cuenta para el cuaderno, aunque haya otras cuentas del colegio (de un hermano).</p>
-      <input id="cial" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CIAL, p. ej. B20X12345Y"
-        style="width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:12px;margin:4px 0 0">
-    </div>
-    <p id="cialYa" hidden>Entrará con la cuenta <b id="cialTxt"></b>. <a href="#" id="noEres">¿No eres tú? Cambiar de cuenta</a></p>
-    <a class="btn" id="entrar" href="#">Entrar con la cuenta del niño</a>
-    <img class="shot" src="login.webp" alt="Página de entrada del Gobierno de Canarias: arriba el usuario, abajo la contraseña y el botón Conectar">
-    <p class="pie">Luego sale el animal y el nombre del niño y los tres juegos. Las próximas veces, al abrir el icono entrará directo.</p>
-  </section>
-
-  <section class="card" id="salir">
-    <h2>¿Entra con otra cuenta (un hermano)?</h2>
-    <p>Toca <b>«Cambiar de cuenta»</b>, escribe el CIAL del niño que va a jugar y toca <b>«Entrar»</b>. Si al entrar te pregunta la cuenta, elige la suya.</p>
-    <a class="btn sec" id="btnSalir" href="?salir=1">🚪 Cambiar de cuenta</a>
-    <p>Si aun así entra el otro, toca esto y vuelve a entrar (solo cierra la sesión del Gobierno de Canarias, no las cuentas de Google):</p>
-    <a class="btn sec" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout" target="_blank" rel="noopener">Cerrar la sesión del colegio</a>
-    <p class="pie">⚠️ No cierres la sesión de Google del móvil si un hermano la usa (por ejemplo, para su Classroom): se le cerraría también a él.</p>
+    <p class="mini">Si te pregunta qué cuenta usar, elige la que acaba en <b>@canariaseducacion.es</b>.</p>
   </section>
 
   <section class="card">
+    <details id="icono">
+      <summary>📲 Ponerlo como una app en el móvil</summary>
+      <div id="inst-boton" hidden>
+        <button class="btn" id="instalar" style="margin-top:12px">Poner el icono</button>
+      </div>
+      <ol id="inst-android" hidden>
+        <li>En Chrome, toca los tres puntos <span class="k">⋮</span>.</li>
+        <li>Toca <b>«Añadir a pantalla de inicio»</b> (o «Instalar aplicación»).</li>
+      </ol>
+      <ol id="inst-ios" hidden>
+        <li>En Safari, toca <b>Compartir</b> <span class="k">⇧</span>.</li>
+        <li>Toca <b>«Añadir a pantalla de inicio»</b>.</li>
+      </ol>
+      <p id="inst-pc" hidden>En el ordenador, guarda esta página en favoritos (<b>Ctrl + D</b>; en Mac, <b>⌘ + D</b>).</p>
+      <p class="hecho" id="inst-ok" hidden>¡Listo! Ya tienes el icono.</p>
+    </details>
+
     <details>
       <summary>¿Algo no va?</summary>
+
+      <h3>Entra con otra cuenta, o sale «No se puede abrir el archivo»</h3>
+      <p>El móvil ha usado otra cuenta de Google (la tuya o la de otra persona de casa). Vuelve aquí, toca <b>«Entrar»</b> y elige la cuenta del niño/a, o toca <b>«Usar otra cuenta»</b> y escribe su CIAL seguido de <b>@canariaseducacion.es</b>.</p>
+
+      <h3>En el móvil hay otra cuenta del colegio</h3>
+      <p>Si en el mismo móvil está también la cuenta del colegio de otra persona (un hermano/a), Google puede confundirlas. No hace falta quitarla. Usa una de estas dos salidas:</p>
       <ul>
-        <li><p>Si sale <b>«No se puede abrir»</b> o <b>«No tienes permiso»</b>, vuelve aquí y toca otra vez <b>«Entrar con la cuenta del niño»</b>: así el móvil pide la cuenta del colegio.</p></li>
-        <li><p>Si te pregunta qué cuenta usar, elige la del niño (la que acaba en @canariaseducacion.es) o toca <b>«Usar otra cuenta»</b>.</p></li>
-        <li><p><b>¿Hermanos con cuenta del colegio en el mismo móvil?</b> Si sale «No se puede abrir el archivo» aunque elijas la cuenta buena, usa <b>otro navegador solo para este niño</b> (Firefox o Samsung Internet): abre ahí esta página, entra con su CIAL y pon el icono desde ese navegador (menú ⋮ → «Añadir a pantalla de inicio»). La cuenta del hermano se queda en Chrome, sin tocarla. En Firefox se oye todo, pero no escucha: en inglés, toca «I said it!».</p></li>
-        <li><p>Si pregunta por el micrófono, toca <b>«Permitir»</b>: los juegos escuchan cómo lee.</p></li>
-        <li><p>Si sigue sin ir, abre el enlace en una pestaña de incógnito o escribe a Alicia.</p></li>
+        <li><b>Pestaña de incógnito</b>: abre esta página en incógnito y entra. Es la salida más segura, pero hay que entrar cada vez.</li>
+        <li><b>Otro navegador solo para el niño/a</b> (por ejemplo Firefox): entra ahí con su cuenta y pon el icono desde ese navegador.</li>
       </ul>
+
+      <h3>Qué navegador usar</h3>
+      <p>En Android, <b>Chrome</b>. En iPhone o iPad, <b>Safari</b>. En el ordenador, cualquiera.</p>
+
+      <h3>Sigue entrando con la cuenta de antes</h3>
+      <p>Cierra la sesión del colegio y vuelve a entrar. Solo cierra la del Gobierno de Canarias, no las cuentas de Google del móvil:</p>
+      <a class="btn sec" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout" target="_blank" rel="noopener">Cerrar la sesión del colegio</a>
+
+      <h3>Micrófono</h3>
+      <p>Si pregunta por el micrófono, toca <b>«Permitir»</b>: los juegos escuchan cómo lee.</p>
+
+      <p style="margin-top:14px">Cualquier otra duda, escribe a Alicia.</p>
     </details>
   </section>
 </main>
 <script>
 (function(){
   var PORTAL = 'https://script.google.com/a/macros/canariaseducacion.es/s/AKfycbzHHJ7qAjEvYgDBrrY8ZT3FHyYbYxL2oijM8A0_b6-ZCfszjExiftjgvTuEBG54YLclyg/exec';
-  // Entrar obligando a usar una cuenta del colegio: Google manda directo a la página del Gobierno de Canarias
-  // aunque el navegador tenga abierta la cuenta personal de los padres. La cuenta del niño queda añadida.
-  // 11/12/2026: antes era google.com/a/canariaseducacion.es/ServiceLogin, que con una cuenta del colegio ya en el móvil
-  // entra sola con ella (el hermano). AccountChooser enseña SIEMPRE el selector, con «Usar otra cuenta».
-  var ENTRAR = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(PORTAL);
-  var KEY = 'cuaderno-entrado';
-  function get(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
-  function put(){ try { localStorage.setItem(KEY, String(Date.now())); } catch(e){} }
+  // Siempre el selector de cuentas de Google (con «Usar otra cuenta»): nunca entra solo con una cuenta del móvil.
   var $ = function(id){ return document.getElementById(id); };
+  $('entrar').href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(PORTAL);
+  try { localStorage.removeItem('cuaderno-entrado'); localStorage.removeItem('cuaderno-cial'); } catch(e){}   // restos de la versión del 10-11/12
+
   var ua = navigator.userAgent || '';
-  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
+  var ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-
-  // 11/12/2026: salir de la cuenta (botón o ?salir=1). Lo nuestro solo guarda «cuaderno-entrado»; la cuenta la
-  // recuerda Google (y la sesión del Gobierno de Canarias), así que se cierra la de Google y se vuelve aquí.
-  var q = location.search;
-  function salir(){
-    try { localStorage.clear(); } catch(e){}
-    try { sessionStorage.clear(); } catch(e){}
-    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }); } catch(e){}
-    try { if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); } catch(e){}
-    // 11/12/2026 (tarde): ya NO cierra Google (cerraba también la cuenta del hermano): olvida el CIAL y vuelve a la portada.
-    setTimeout(function(){ if (/[?&]salir=1/.test(location.search)) location.replace(location.origin + location.pathname); else location.reload(); }, 300);
-  }
-  if (/[?&]salir=1/.test(q)) { salir(); }
-  $('btnSalir').addEventListener('click', function(e){ e.preventDefault(); salir(); });
-  var salido = /[?&]salido=1/.test(q);
-  if (salido) { try { localStorage.clear(); } catch(e){} }
-
-  // Cuenta del niño guardada en este móvil (solo para el cuaderno): Google la propone ya elegida (Email = login_hint)
-  // y el portal se abre con authuser = esa cuenta, aunque haya otra cuenta del colegio en el móvil.
-  var CK = 'cuaderno-cial';
-  function cial(){ try { return localStorage.getItem(CK) || ''; } catch(e){ return ''; } }
-  function limpio(v){ v = String(v || '').trim().replace(/\s+/g, ''); v = v.replace(/@.*$/, ''); return v.toUpperCase(); }
-  function enlace(){
-    var c = cial(); if (!c) return ENTRAR;
-    var em = c + '@canariaseducacion.es';
-    return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(em) + '&continue=' + encodeURIComponent(PORTAL);   // sin authuser: daba «No se puede abrir el archivo»
-  }
-  function pintar(){
-    var c = cial();
-    $('cialCaja').hidden = !!c; $('cialYa').hidden = !c; $('cialTxt').textContent = c ? c + '@canariaseducacion.es' : '';
-    [$('entrar'), $('otraVez')].forEach(function(a){ a.href = enlace(); });
-  }
-  $('cial').addEventListener('input', function(){ var v = limpio(this.value); try { if (v.length >= 6) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch(e){} [$('entrar'), $('otraVez')].forEach(function(a){ a.href = enlace(); }); });
-  $('cial').addEventListener('change', pintar);
-  $('noEres').addEventListener('click', function(e){ e.preventDefault(); try { localStorage.removeItem(CK); localStorage.removeItem(KEY); } catch(x){} $('cial').value = ''; pintar(); location.href = ENTRAR; });
-
-  $('entrar').href = ENTRAR;
-  $('entrar').addEventListener('click', put);
-  $('otraVez').href = ENTRAR;
-  $('otraVez').addEventListener('click', put);
-  pintar();
-
-  if (standalone) {
-    $('paso1').hidden = true; $('n2').textContent = '✓';
-    if (get() && !salido && !/[?&]salir=1/.test(q)) {   // ya entró antes desde aquí: directo al cuaderno
-      $('entrando').hidden = false; $('paso2').hidden = true;
-      // 11/12/2026: ya no entra solo (no dejaba salir de una cuenta equivocada): enseña «Entrar» y «Salir».
-      $('entrando').hidden = true; $('paso2').hidden = false;
-    }
-  } else {
-    var boton = false;
-    window.addEventListener('beforeinstallprompt', function(e){
-      e.preventDefault(); boton = e;
-      $('inst-boton').hidden = false; $('inst-android').hidden = true;
-    });
-    $('instalar').addEventListener('click', function(){
-      if (!boton) return;
-      boton.prompt();
-      boton.userChoice.then(function(r){ if (r && r.outcome === 'accepted') { $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-luego').hidden = true; } });
-    });
-    window.addEventListener('appinstalled', function(){ $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-android').hidden = true; $('inst-luego').hidden = true; });
-    if (ios) $('inst-ios').hidden = false;
-    else if (android) $('inst-android').hidden = false;
-    else { $('inst-pc').hidden = false; $('inst-luego').hidden = true; }
+  if (standalone) { $('icono').hidden = true; }
+  else {
+    var boton = null;
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); boton = e; $('inst-boton').hidden = false; $('inst-android').hidden = true; });
+    $('instalar').addEventListener('click', function(){ if (!boton) return; boton.prompt(); boton.userChoice.then(function(r){ if (r && r.outcome === 'accepted') { $('inst-ok').hidden = false; $('inst-boton').hidden = true; } }); });
+    window.addEventListener('appinstalled', function(){ $('inst-ok').hidden = false; $('inst-boton').hidden = true; $('inst-android').hidden = true; });
+    if (ios) $('inst-ios').hidden = false; else if (android) $('inst-android').hidden = false; else $('inst-pc').hidden = false;
   }
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
 })();
