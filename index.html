@@ -189,7 +189,7 @@
   function enlace(){
     var c = cial(); if (!c) return ENTRAR;
     var em = c + '@canariaseducacion.es';
-    return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(em) + '&continue=' + encodeURIComponent(PORTAL + '?authuser=' + encodeURIComponent(em));
+    return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(em) + '&continue=' + encodeURIComponent(PORTAL);   // sin authuser: daba «No se puede abrir el archivo»
   }
   function pintar(){
     var c = cial();
