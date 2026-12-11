@@ -64,6 +64,15 @@
     </div>
   </header>
 
+  <!-- 11/12/2026: después de «Salir / cambiar de cuenta» -->
+  <section class="card" id="salido" hidden>
+    <h2>Has salido de la cuenta</h2>
+    <p>Falta cerrar también la sesión del colegio (Gobierno de Canarias):</p>
+    <a class="btn" id="cerrarCole" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout">1. Cerrar la sesión del colegio</a>
+    <p class="pie">Cuando diga que la sesión está cerrada, <b>cierra esa página</b> (o vuelve atrás) y <b>abre otra vez el cuaderno desde el icono</b>.</p>
+    <p style="margin-top:12px">2. Después toca <b>«Entrar con la cuenta del niño»</b> y escribe el CIAL y la contraseña del niño que va a jugar.</p>
+  </section>
+
   <!-- Al abrir desde el icono, si ya se entró antes: directo -->
   <section class="card" id="entrando" hidden>
     <h2>Entrando…</h2>
@@ -112,6 +121,15 @@
     <p class="pie">Luego sale el animal y el nombre del niño y los tres juegos. Las próximas veces, al abrir el icono entrará directo.</p>
   </section>
 
+  <section class="card" id="salir">
+    <h2>¿Entra con otra cuenta (un hermano)?</h2>
+    <p>Toca los dos botones, en este orden:</p>
+    <a class="btn" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout" target="_blank" rel="noopener">1. Cerrar la sesión del colegio</a>
+    <a class="btn" href="https://www.google.com/accounts/Logout" target="_blank" rel="noopener">2. Cerrar la sesión de Google</a>
+    <p><b>Después vuelve a abrir el cuaderno y entra con la cuenta del niño.</b></p>
+    <a class="btn sec" id="btnSalir" href="?salir=1">🚪 Salir / cambiar de cuenta</a>
+  </section>
+
   <section class="card">
     <details>
       <summary>¿Algo no va?</summary>
@@ -139,6 +157,22 @@
   var android = /Android/.test(ua);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
+  // 11/12/2026: salir de la cuenta (botón o ?salir=1). Lo nuestro solo guarda «cuaderno-entrado»; la cuenta la
+  // recuerda Google (y la sesión del Gobierno de Canarias), así que se cierra la de Google y se vuelve aquí.
+  var q = location.search;
+  function salir(){
+    try { localStorage.clear(); } catch(e){}
+    try { sessionStorage.clear(); } catch(e){}
+    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }); } catch(e){}
+    try { if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); } catch(e){}
+    var vuelta = location.origin + location.pathname + '?salido=1';
+    setTimeout(function(){ location.replace('https://www.google.com/accounts/Logout?continue=' + encodeURIComponent('https://appengine.google.com/_ah/logout?continue=' + vuelta)); }, 300);
+  }
+  if (/[?&]salir=1/.test(q)) { salir(); }
+  $('btnSalir').addEventListener('click', function(e){ e.preventDefault(); salir(); });
+  var salido = /[?&]salido=1/.test(q);
+  if (salido) { try { localStorage.clear(); } catch(e){} $('salido').hidden = false; }
+
   $('entrar').href = ENTRAR;
   $('entrar').addEventListener('click', put);
   $('otraVez').href = ENTRAR;
@@ -146,9 +180,10 @@
 
   if (standalone) {
     $('paso1').hidden = true; $('n2').textContent = '✓';
-    if (get()) {   // ya entró antes desde aquí: directo al cuaderno
+    if (get() && !salido && !/[?&]salir=1/.test(q)) {   // ya entró antes desde aquí: directo al cuaderno
       $('entrando').hidden = false; $('paso2').hidden = true;
-      setTimeout(function(){ location.href = PORTAL; }, 400);
+      // 11/12/2026: ya no entra solo (no dejaba salir de una cuenta equivocada): enseña «Entrar» y «Salir».
+      $('entrando').hidden = true; $('paso2').hidden = false;
     }
   } else {
     var boton = false;
