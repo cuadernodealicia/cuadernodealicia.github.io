@@ -116,6 +116,12 @@
       <p><b>Usuario:</b> el CIAL del niño (lo que va antes de <b>@canariaseducacion.es</b> en su correo del colegio), o su DNI/NIE.</p>
       <p><b>Contraseña:</b> la de su cuenta del colegio. Está pegada en la <b>última página de la agenda</b>.</p>
     </div>
+    <div class="datos" id="cialCaja">
+      <p><b>Escribe aquí el CIAL del niño</b> (una sola vez). Así este móvil elegirá siempre su cuenta para el cuaderno, aunque haya otras cuentas del colegio (de un hermano).</p>
+      <input id="cial" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CIAL, p. ej. B20X12345Y"
+        style="width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:12px;margin:4px 0 0">
+    </div>
+    <p id="cialYa" hidden>Entrará con la cuenta <b id="cialTxt"></b>. <a href="#" id="noEres">¿No eres tú? Cambiar de cuenta</a></p>
     <a class="btn" id="entrar" href="#">Entrar con la cuenta del niño</a>
     <img class="shot" src="login.webp" alt="Página de entrada del Gobierno de Canarias: arriba el usuario, abajo la contraseña y el botón Conectar">
     <p class="pie">Luego sale el animal y el nombre del niño y los tres juegos. Las próximas veces, al abrir el icono entrará directo.</p>
@@ -123,11 +129,11 @@
 
   <section class="card" id="salir">
     <h2>¿Entra con otra cuenta (un hermano)?</h2>
-    <p>Toca los dos botones, en este orden:</p>
-    <a class="btn" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout" target="_blank" rel="noopener">1. Cerrar la sesión del colegio</a>
-    <a class="btn" href="https://www.google.com/accounts/Logout" target="_blank" rel="noopener">2. Cerrar la sesión de Google</a>
-    <p><b>Después vuelve a abrir el cuaderno y entra con la cuenta del niño.</b></p>
-    <a class="btn sec" id="btnSalir" href="?salir=1">🚪 Salir / cambiar de cuenta</a>
+    <p>Toca <b>«Cambiar de cuenta»</b>, escribe el CIAL del niño que va a jugar y toca <b>«Entrar»</b>. Si al entrar te pregunta la cuenta, elige la suya.</p>
+    <a class="btn sec" id="btnSalir" href="?salir=1">🚪 Cambiar de cuenta</a>
+    <p>Si aun así entra el otro, toca esto y vuelve a entrar (solo cierra la sesión del Gobierno de Canarias, no las cuentas de Google):</p>
+    <a class="btn sec" href="https://www3.gobiernodecanarias.org/educacion/cau_ce/cas/logout" target="_blank" rel="noopener">Cerrar la sesión del colegio</a>
+    <p class="pie">⚠️ No cierres la sesión de Google del móvil si un hermano la usa (por ejemplo, para su Classroom): se le cerraría también a él.</p>
   </section>
 
   <section class="card">
@@ -167,18 +173,38 @@
     try { sessionStorage.clear(); } catch(e){}
     try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }); } catch(e){}
     try { if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); } catch(e){}
-    var vuelta = location.origin + location.pathname + '?salido=1';
-    setTimeout(function(){ location.replace('https://www.google.com/accounts/Logout?continue=' + encodeURIComponent('https://appengine.google.com/_ah/logout?continue=' + vuelta)); }, 300);
+    // 11/12/2026 (tarde): ya NO cierra Google (cerraba también la cuenta del hermano): olvida el CIAL y vuelve a la portada.
+    setTimeout(function(){ if (/[?&]salir=1/.test(location.search)) location.replace(location.origin + location.pathname); else location.reload(); }, 300);
   }
   if (/[?&]salir=1/.test(q)) { salir(); }
   $('btnSalir').addEventListener('click', function(e){ e.preventDefault(); salir(); });
   var salido = /[?&]salido=1/.test(q);
-  if (salido) { try { localStorage.clear(); } catch(e){} $('salido').hidden = false; }
+  if (salido) { try { localStorage.clear(); } catch(e){} }
+
+  // Cuenta del niño guardada en este móvil (solo para el cuaderno): Google la propone ya elegida (Email = login_hint)
+  // y el portal se abre con authuser = esa cuenta, aunque haya otra cuenta del colegio en el móvil.
+  var CK = 'cuaderno-cial';
+  function cial(){ try { return localStorage.getItem(CK) || ''; } catch(e){ return ''; } }
+  function limpio(v){ v = String(v || '').trim().replace(/\s+/g, ''); v = v.replace(/@.*$/, ''); return v.toUpperCase(); }
+  function enlace(){
+    var c = cial(); if (!c) return ENTRAR;
+    var em = c + '@canariaseducacion.es';
+    return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(em) + '&continue=' + encodeURIComponent(PORTAL + '?authuser=' + encodeURIComponent(em));
+  }
+  function pintar(){
+    var c = cial();
+    $('cialCaja').hidden = !!c; $('cialYa').hidden = !c; $('cialTxt').textContent = c ? c + '@canariaseducacion.es' : '';
+    [$('entrar'), $('otraVez')].forEach(function(a){ a.href = enlace(); });
+  }
+  $('cial').addEventListener('input', function(){ var v = limpio(this.value); try { if (v.length >= 6) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch(e){} [$('entrar'), $('otraVez')].forEach(function(a){ a.href = enlace(); }); });
+  $('cial').addEventListener('change', pintar);
+  $('noEres').addEventListener('click', function(e){ e.preventDefault(); try { localStorage.removeItem(CK); localStorage.removeItem(KEY); } catch(x){} $('cial').value = ''; pintar(); location.href = ENTRAR; });
 
   $('entrar').href = ENTRAR;
   $('entrar').addEventListener('click', put);
   $('otraVez').href = ENTRAR;
   $('otraVez').addEventListener('click', put);
+  pintar();
 
   if (standalone) {
     $('paso1').hidden = true; $('n2').textContent = '✓';
