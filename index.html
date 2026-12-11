@@ -147,7 +147,9 @@
   var PORTAL = 'https://script.google.com/a/macros/canariaseducacion.es/s/AKfycbzHHJ7qAjEvYgDBrrY8ZT3FHyYbYxL2oijM8A0_b6-ZCfszjExiftjgvTuEBG54YLclyg/exec';
   // Entrar obligando a usar una cuenta del colegio: Google manda directo a la página del Gobierno de Canarias
   // aunque el navegador tenga abierta la cuenta personal de los padres. La cuenta del niño queda añadida.
-  var ENTRAR = 'https://www.google.com/a/canariaseducacion.es/ServiceLogin?continue=' + encodeURIComponent(PORTAL);
+  // 11/12/2026: antes era google.com/a/canariaseducacion.es/ServiceLogin, que con una cuenta del colegio ya en el móvil
+  // entra sola con ella (el hermano). AccountChooser enseña SIEMPRE el selector, con «Usar otra cuenta».
+  var ENTRAR = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(PORTAL);
   var KEY = 'cuaderno-entrado';
   function get(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
   function put(){ try { localStorage.setItem(KEY, String(Date.now())); } catch(e){} }
